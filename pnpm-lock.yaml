@@ -114,7 +114,7 @@ importers:
     devDependencies:
       '@guardian/cdk':
         specifier: 67.2.0
-        version: 67.2.0(aws-cdk-lib@2.278.0(constructs@10.7.0))(aws-cdk@2.1149.0)(constructs@10.7.0)
+        version: 67.2.0(aws-cdk-lib@2.278.0(constructs@10.8.1))(aws-cdk@2.1149.0)(constructs@10.8.1)
       '@guardian/eslint-config':
         specifier: 16.0.0
         version: 16.0.0(@typescript-eslint/utils@8.72.2(eslint@9.39.1)(typescript@5.7.3))(eslint-import-resolver-node@0.3.10)(eslint-plugin-import@2.32.0(@typescript-eslint/parser@8.71.2(eslint@9.39.1)(typescript@5.7.3))(eslint@9.39.1))(eslint@9.39.1)(typescript@5.7.3)
@@ -138,10 +138,10 @@ importers:
         version: 2.1149.0
       aws-cdk-lib:
         specifier: 2.278.0
-        version: 2.278.0(constructs@10.7.0)
+        version: 2.278.0(constructs@10.8.1)
       constructs:
-        specifier: 10.7.0
-        version: 10.7.0
+        specifier: 10.8.1
+        version: 10.8.1
       eslint:
         specifier: 9.39.1
         version: 9.39.1
@@ -1913,8 +1913,8 @@ packages:
   concat-map@0.0.1:
     resolution: {integrity: sha512-/Srv4dswyQNBfohGpz9o6Yb3Gz3SrUDqBH5rTuhGR7ahtlbYKnVxw2bCFMRljaA7EXHaXZ8wsHdodFvbkhKmqg==}
 
-  constructs@10.7.0:
-    resolution: {integrity: sha512-Vzwc30bMywc7DCzX8XOyuZbsBmfXTCrn6HHmhhELZK1J5dnUWwJ5uL7hBXGGq7xFPVOOO6cs9FwaxOshAxgcWQ==}
+  constructs@10.8.1:
+    resolution: {integrity: sha512-98yGXYyhePqPYh3cYu8nzBERmAhC0DONe3UD03okK0nehZ7hYP4wgZuf02a04+uOWxnTJ5Rpp5m0GRNpwyLGGA==}
 
   convert-source-map@2.0.0:
     resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
@@ -4579,16 +4579,16 @@ snapshots:
       '@eslint/core': 0.17.0
       levn: 0.4.1
 
-  '@guardian/cdk@67.2.0(aws-cdk-lib@2.278.0(constructs@10.7.0))(aws-cdk@2.1149.0)(constructs@10.7.0)':
+  '@guardian/cdk@67.2.0(aws-cdk-lib@2.278.0(constructs@10.8.1))(aws-cdk@2.1149.0)(constructs@10.8.1)':
     dependencies:
       '@aws-sdk/client-ec2': 3.1175.0
       '@aws-sdk/client-ssm': 3.1175.0
       '@aws-sdk/credential-providers': 3.1169.0
       aws-cdk: 2.1149.0
-      aws-cdk-lib: 2.278.0(constructs@10.7.0)
+      aws-cdk-lib: 2.278.0(constructs@10.8.1)
       chalk: 4.1.2
       codemaker: 1.143.0
-      constructs: 10.7.0
+      constructs: 10.8.1
       git-url-parse: 16.1.0
       js-yaml: 4.3.2
       read-pkg-up: 7.0.1
@@ -5683,12 +5683,12 @@ snapshots:
     dependencies:
       possible-typed-array-names: 1.1.0
 
-  aws-cdk-lib@2.278.0(constructs@10.7.0):
+  aws-cdk-lib@2.278.0(constructs@10.8.1):
     dependencies:
       '@aws-cdk/asset-awscli-v1': 2.2.297
       '@aws-cdk/asset-node-proxy-agent-v6': 2.1.3
       '@aws-cdk/cloud-assembly-schema': 55.7.0
-      constructs: 10.7.0
+      constructs: 10.8.1
 
   aws-cdk@2.1149.0: {}
 
@@ -5853,7 +5853,7 @@ snapshots:
 
   concat-map@0.0.1: {}
 
-  constructs@10.7.0: {}
+  constructs@10.8.1: {}
 
   convert-source-map@2.0.0: {}
 
