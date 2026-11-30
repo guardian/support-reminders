@@ -33,7 +33,7 @@ async function getIdentityIdForReminderCode(
 		}
 	}
 
-	console.warn(`No row found for reminder_code ${reminderCode}`);
+	console.warn('No reminder row found');
 	return null;
 }
 

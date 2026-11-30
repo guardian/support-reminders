@@ -21,7 +21,7 @@ export function createDatabaseConnectionPool(dbConfig: DBConfig): Pool {
 		});
 	}
 
-	throw new Error(`Could not parse DB config ${JSON.stringify(dbConfig)}`);
+	throw new Error('Could not parse database URL');
 }
 
 export function runWithLogging(
@@ -29,12 +29,7 @@ export function runWithLogging(
 	pool: Pool,
 ): Promise<QueryResult> {
 	return pool.query(queryConfig).then((result: QueryResult) => {
-		logInfo(
-			`Query: ${JSON.stringify(queryConfig)}. Affected ${
-				result.rowCount ?? 0
-			} row(s): `,
-			result.rows,
-		);
+		logInfo('database_query_completed', result.rowCount ?? 0);
 		return result;
 	});
 }
