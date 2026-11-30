@@ -35,7 +35,9 @@ CREATE TABLE recurring_reminder_signups(
   reminder_option TEXT,
   reminder_code uuid NOT NULL PRIMARY KEY DEFAULT uuid_generate_v4 (),
   created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  CONSTRAINT recurring_reminder_signups_positive_frequency
+    CHECK (reminder_frequency_months > 0)
 );
 
 /* PostgreSQL automatically creates a unique index when a unique constraint or primary key is defined for a table

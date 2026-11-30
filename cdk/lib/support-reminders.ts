@@ -255,6 +255,28 @@ export class SupportReminders extends GuStack {
 				},
 			},
 		);
+		const createRecurringReminderRequestModel =
+			supportRemindersApi.api.addModel(
+				'CreateRecurringReminderRequestModel',
+				{
+					contentType: 'application/json',
+					modelName: 'CreateRecurringReminderRequestModel',
+					schema: {
+						schema: JsonSchemaVersion.DRAFT4,
+						title: 'CreateRecurringReminderRequest',
+						type: JsonSchemaType.OBJECT,
+						required: ['email', 'reminderFrequencyMonths'],
+						properties: {
+							email: { type: JsonSchemaType.STRING },
+							reminderFrequencyMonths: {
+								type: JsonSchemaType.INTEGER,
+								minimum: 1,
+								maximum: 2_147_483_647,
+							},
+						},
+					},
+				},
+			);
 
 		// post method to /create
 		supportRemindersApi.api.root
@@ -293,7 +315,7 @@ export class SupportReminders extends GuStack {
 					'method.request.header.X-GU-GeoIP-Country-Code': true,
 				},
 				requestModels: {
-					'application/json': createReminderRequestModel,
+					'application/json': createRecurringReminderRequestModel,
 				},
 				requestValidator: new RequestValidator(
 					this,
