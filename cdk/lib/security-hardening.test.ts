@@ -15,19 +15,40 @@ type SynthesizedResource = {
 		HttpMethod?: string;
 		ResourceId?: { Ref: string };
 		RequestModels?: Record<string, { Ref: string }>;
+		FunctionName?: string;
+		Role?: { 'Fn::GetAtt'?: [string, string] };
+		Roles?: Array<{ Ref: string }>;
+		PolicyDocument?: unknown;
 	};
+};
+
+const createCodeStackResources = (): Record<string, SynthesizedResource> => {
+	const app = new App();
+	const stack = new SupportReminders(app, 'SupportReminders-CODE', codeProps);
+	return Template.fromStack(stack).toJSON().Resources as Record<
+		string,
+		SynthesizedResource
+	>;
+};
+
+const collectStrings = (value: unknown): string[] => {
+	if (typeof value === 'string') {
+		return [value];
+	}
+	if (Array.isArray(value)) {
+		return value.flatMap(collectStrings);
+	}
+	if (typeof value === 'object' && value !== null) {
+		return Object.values(value as Record<string, unknown>).flatMap(
+			collectStrings,
+		);
+	}
+	return [];
 };
 
 describe('SupportReminders security configuration', () => {
 	it('validates recurring frequencies without changing the one-off model', () => {
-		const app = new App();
-		const stack = new SupportReminders(
-			app,
-			'SupportReminders-CODE',
-			codeProps,
-		);
-		const resources = Template.fromStack(stack).toJSON()
-			.Resources as Record<string, SynthesizedResource>;
+		const resources = createCodeStackResources();
 		const models = Object.entries(resources).filter(
 			([, resource]) => resource.Type === 'AWS::ApiGateway::Model',
 		);
@@ -103,5 +124,64 @@ describe('SupportReminders security configuration', () => {
 		expect(requestModelByPath['recurring']).toBe(
 			modelByName.get('CreateRecurringReminderRequestModel'),
 		);
+	});
+
+	it('limits Identity parameter access to signup and preserves database access', () => {
+		const resources = createCodeStackResources();
+		const functionNameByRole = new Map<string, string>();
+		for (const resource of Object.values(resources)) {
+			if (resource.Type !== 'AWS::Lambda::Function') {
+				continue;
+			}
+			const roleRef = resource.Properties.Role?.['Fn::GetAtt']?.[0];
+			if (roleRef && resource.Properties.FunctionName) {
+				functionNameByRole.set(
+					roleRef,
+					resource.Properties.FunctionName,
+				);
+			}
+		}
+
+		const policies = Object.values(resources).filter(
+			(resource) => resource.Type === 'AWS::IAM::Policy',
+		);
+		const identityPolicies = policies.filter((policy) =>
+			collectStrings(policy.Properties.PolicyDocument).some(
+				(value) =>
+					value.includes(':parameter/support-reminders/idapi/') ||
+					value.includes(
+						':parameter/CODE/support/support-reminders/idapi/',
+					),
+			),
+		);
+		const databasePolicies = policies.filter((policy) =>
+			collectStrings(policy.Properties.PolicyDocument).some(
+				(value) =>
+					value.includes(':parameter/support-reminders/db-config/') ||
+					value.includes(
+						':parameter/CODE/support/support-reminders/db-config',
+					),
+			),
+		);
+		const attachedFunctionNames = (
+			policy: SynthesizedResource,
+		): string[] =>
+			(policy.Properties.Roles ?? [])
+				.map(({ Ref }) => functionNameByRole.get(Ref))
+				.filter((name): name is string => name !== undefined)
+				.sort();
+
+		expect(identityPolicies).toHaveLength(1);
+		expect(attachedFunctionNames(identityPolicies[0])).toEqual([
+			'support-reminders-create-reminder-signup-CODE',
+		]);
+		expect(databasePolicies).toHaveLength(1);
+		expect(attachedFunctionNames(databasePolicies[0])).toEqual([
+			'support-reminders-cancel-reminders-CODE',
+			'support-reminders-create-reminder-signup-CODE',
+			'support-reminders-next-reminders-CODE',
+			'support-reminders-reactivate-recurring-reminder-CODE',
+			'support-reminders-signup-exports-CODE',
+		]);
 	});
 });

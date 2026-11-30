@@ -423,20 +423,45 @@ export class SupportReminders extends GuStack {
 		});
 
 		// ---- Apply policies ---- //
-		const ssmInlinePolicy: Policy = new Policy(this, 'SSM inline policy', {
-			statements: [
-				new PolicyStatement({
-					effect: Effect.ALLOW,
-					actions: ['ssm:GetParametersByPath', 'ssm:GetParameter'],
-					resources: [
-						`arn:aws:ssm:${this.region}:${this.account}:parameter/support-reminders/db-config/${props.stage}`,
-						`arn:aws:ssm:${this.region}:${this.account}:parameter/support-reminders/idapi/${props.stage}/*`,
-						`arn:aws:ssm:${this.region}:${this.account}:parameter/${props.stage}/support/support-reminders/db-config`,
-						`arn:aws:ssm:${this.region}:${this.account}:parameter/${props.stage}/support/support-reminders/idapi/*`,
-					],
-				}),
-			],
-		});
+		const databaseConfigSsmPolicy: Policy = new Policy(
+			this,
+			'Database SSM inline policy',
+			{
+				statements: [
+					new PolicyStatement({
+						effect: Effect.ALLOW,
+						actions: [
+							'ssm:GetParametersByPath',
+							'ssm:GetParameter',
+						],
+						resources: [
+							`arn:aws:ssm:${this.region}:${this.account}:parameter/support-reminders/db-config/${props.stage}`,
+							`arn:aws:ssm:${this.region}:${this.account}:parameter/${props.stage}/support/support-reminders/db-config`,
+						],
+					}),
+				],
+			},
+		);
+
+		const identityApiSsmPolicy: Policy = new Policy(
+			this,
+			'Identity API SSM inline policy',
+			{
+				statements: [
+					new PolicyStatement({
+						effect: Effect.ALLOW,
+						actions: [
+							'ssm:GetParametersByPath',
+							'ssm:GetParameter',
+						],
+						resources: [
+							`arn:aws:ssm:${this.region}:${this.account}:parameter/support-reminders/idapi/${props.stage}/*`,
+							`arn:aws:ssm:${this.region}:${this.account}:parameter/${props.stage}/support/support-reminders/idapi/*`,
+						],
+					}),
+				],
+			},
+		);
 
 		const s3GetObjectInlinePolicy: Policy = new Policy(
 			this,
@@ -492,16 +517,20 @@ export class SupportReminders extends GuStack {
 
 		apiGatewayTriggeredLambdaFunctions.forEach((l: GuLambdaFunction) => {
 			l.role?.addManagedPolicy(awsLambdaVpcAccessExecutionRole);
-			l.role?.attachInlinePolicy(ssmInlinePolicy);
+			l.role?.attachInlinePolicy(databaseConfigSsmPolicy);
 			l.role?.attachInlinePolicy(s3GetObjectInlinePolicy);
 			l.role?.attachInlinePolicy(apiRolePolicy);
 		});
 
 		scheduledLambdaFunctions.forEach((l: GuLambdaFunction) => {
 			l.role?.addManagedPolicy(awsLambdaVpcAccessExecutionRole);
-			l.role?.attachInlinePolicy(ssmInlinePolicy);
+			l.role?.attachInlinePolicy(databaseConfigSsmPolicy);
 			l.role?.attachInlinePolicy(s3GetObjectInlinePolicy);
 			l.role?.attachInlinePolicy(s3PutObjectInlinePolicy);
 		});
+
+		createRemindersSignupLambda.role?.attachInlinePolicy(
+			identityApiSsmPolicy,
+		);
 	}
 }
