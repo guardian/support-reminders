@@ -23,8 +23,6 @@ const dbConnectionPoolPromise: Promise<Pool> = getDatabaseParamsFromSSM(
 export const run = async (
 	event: APIGatewayProxyEvent,
 ): Promise<APIGatewayProxyResult> => {
-	console.log('received event: ', event);
-
 	const reactivationRequest: unknown = JSON.parse(event.body ?? '');
 
 	const parseResult =
@@ -38,10 +36,7 @@ export const run = async (
 
 		return Promise.resolve({ headers, statusCode: 200, body: 'OK' });
 	} else {
-		console.log(
-			'Validation of cancellation failed',
-			parseResult.error.message,
-		);
+		console.warn('reactivation_validation_failed');
 		return Promise.resolve({
 			headers,
 			statusCode: 400,

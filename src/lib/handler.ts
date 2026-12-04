@@ -21,11 +21,41 @@ const getHandler =
 
 		try {
 			const result = await run(event);
-			console.log('Returning to client:', JSON.stringify(result));
+			if (
+				typeof result === 'object' &&
+				result !== null &&
+				'statusCode' in result &&
+				typeof result.statusCode === 'number'
+			) {
+				console.log('Invocation completed', {
+					statusCode: result.statusCode,
+				});
+			} else if (
+				typeof result === 'object' &&
+				result !== null &&
+				'batchItemFailures' in result &&
+				Array.isArray(result.batchItemFailures)
+			) {
+				console.log('Invocation completed', {
+					failureCount: result.batchItemFailures.length,
+				});
+			} else {
+				console.log('Invocation completed');
+			}
 			return result;
-		} catch (err) {
-			console.log(`Error: ${(err as Error).message}`);
-			throw err;
+		} catch (error) {
+			const errorType =
+				error instanceof SyntaxError
+					? 'SyntaxError'
+					: error instanceof TypeError
+						? 'TypeError'
+						: error instanceof RangeError
+							? 'RangeError'
+							: error instanceof Error
+								? 'Error'
+								: 'UnknownError';
+			console.error('Invocation failed', { errorType });
+			throw error;
 		}
 	};
 

@@ -42,6 +42,7 @@ export function getNextReminders(
 					recurring_reminder_signups
 				WHERE
 					reminder_cancelled_at IS NULL
+					AND reminder_frequency_months > 0
 					AND NOT (
 						DATE_PART('year', DATE($1)) = DATE_PART('year', DATE(reminder_created_at))
 						AND DATE_PART('month', DATE($1)) = DATE_PART('month', DATE(reminder_created_at))
@@ -49,7 +50,7 @@ export function getNextReminders(
 					AND CAST(
 						(DATE_PART('year', DATE($1)) - DATE_PART('year', DATE(reminder_created_at))) * 12 +
 						(DATE_PART('month', DATE($1)) - DATE_PART('month', DATE(reminder_created_at)))
-					AS INT) % reminder_frequency_months = 0
+					AS INT) % NULLIF(reminder_frequency_months, 0) = 0
 			),
 			combined AS (
 				SELECT

@@ -68,7 +68,7 @@ export const oneOffSignupRequestSchema = baseSignupRequestSchema.extend({
 export type OneOffSignupRequest = z.infer<typeof oneOffSignupRequestSchema>;
 
 export const recurringSignupRequestSchema = baseSignupRequestSchema.extend({
-	reminderFrequencyMonths: z.number(),
+	reminderFrequencyMonths: z.number().int().min(1).max(2_147_483_647),
 });
 export type RecurringSignupRequest = z.infer<
 	typeof recurringSignupRequestSchema

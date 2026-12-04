@@ -16,18 +16,23 @@ const RECURRING_S3_KEY = `recurring-signups/date=${yesterday}/recurring-signups.
 const S3_BUCKET = process.env.Bucket ?? '';
 
 export const handler = async (): Promise<number> => {
-	const pool = await getDatabaseParamsFromSSM(ssm).then(
-		createDatabaseConnectionPool,
-	);
-
-	const numOneOffs = await getCreatedOrCancelledOneOffSignupsFromYesterday(
-		pool,
-	).then((result) => uploadAsCsvToS3(result, S3_BUCKET, ONE_OFF_S3_KEY));
-
-	const numRecurrings =
-		await getCreatedOrCancelledRecurringSignupsFromYesterday(pool).then(
-			(result) => uploadAsCsvToS3(result, S3_BUCKET, RECURRING_S3_KEY),
+	try {
+		const pool = await getDatabaseParamsFromSSM(ssm).then(
+			createDatabaseConnectionPool,
 		);
 
-	return numOneOffs + numRecurrings;
+		const numOneOffs = await getCreatedOrCancelledOneOffSignupsFromYesterday(
+			pool,
+		).then((result) => uploadAsCsvToS3(result, S3_BUCKET, ONE_OFF_S3_KEY));
+
+		const numRecurrings =
+			await getCreatedOrCancelledRecurringSignupsFromYesterday(pool).then(
+				(result) => uploadAsCsvToS3(result, S3_BUCKET, RECURRING_S3_KEY),
+			);
+
+		return numOneOffs + numRecurrings;
+	} catch {
+		console.error('scheduled_signup_export_failed');
+		throw new Error('Scheduled signup export failed');
+	}
 };
