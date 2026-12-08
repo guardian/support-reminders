@@ -54,6 +54,76 @@ const cancelRecurringReminder = (
 };
 
 describe('getNextReminders', () => {
+	it.each([0, -1])(
+		'rejects recurring frequency %i in the test schema',
+		async (reminderFrequencyMonths) => {
+			const reminder = createRecurringReminder({
+				reminder_frequency_months: 3,
+			});
+			await writeRecurringSignup(reminder, pool);
+
+			await expect(
+				pool.query({
+					text: `
+						UPDATE recurring_reminder_signups
+						SET reminder_frequency_months = $1
+						WHERE identity_id = $2
+					`,
+					values: [reminderFrequencyMonths, reminder.identity_id],
+				}),
+			).rejects.toMatchObject({ code: '23514' });
+		},
+	);
+
+	it('skips invalid legacy frequencies while returning valid recurring reminders', async () => {
+		const today = '2022-04-10';
+		await pool.query(
+			'ALTER TABLE recurring_reminder_signups DROP CONSTRAINT recurring_reminder_signups_positive_frequency',
+		);
+
+		try {
+			await writeRecurringSignup(
+				createRecurringReminder({
+					identity_id: 'legacy-zero-frequency',
+					reminder_created_at: '2021-01-01',
+					reminder_frequency_months: 0,
+				}),
+				pool,
+			);
+			await writeRecurringSignup(
+				createRecurringReminder({
+					identity_id: 'legacy-negative-frequency',
+					reminder_created_at: '2021-01-01',
+					reminder_frequency_months: -3,
+				}),
+				pool,
+			);
+			await writeRecurringSignup(
+				createRecurringReminder({
+					identity_id: 'valid-frequency',
+					reminder_created_at: '2021-01-01',
+					reminder_frequency_months: 3,
+				}),
+				pool,
+			);
+
+			const nextReminders = await getNextReminders(pool, new Date(today));
+
+			expect(
+				nextReminders.rows.map((row) => row.identity_id as string),
+			).toEqual(['valid-frequency']);
+		} finally {
+			await pool.query(
+				'DELETE FROM recurring_reminder_signups WHERE reminder_frequency_months <= 0',
+			);
+			await pool.query(`
+				ALTER TABLE recurring_reminder_signups
+				ADD CONSTRAINT recurring_reminder_signups_positive_frequency
+				CHECK (reminder_frequency_months > 0)
+			`);
+		}
+	});
+
 	it('returns one-off reminders in the current reminder period', async () => {
 		expect.assertions(1);
 

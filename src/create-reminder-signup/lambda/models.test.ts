@@ -61,12 +61,27 @@ describe('request validation', () => {
 		expect(result.error?.issues[0].message).toEqual('Invalid ISO date');
 	});
 
-	it('accepts a good RecurringSignupRequest', () => {
-		const result = recurringSignupRequestSchema.safeParse(
-			recurringSignupRequest,
-		);
-		expect(result.success).toBe(true);
-	});
+	it.each([1, 3, 6, 2_147_483_647])(
+		'accepts a RecurringSignupRequest with frequency %i',
+		(reminderFrequencyMonths) => {
+			const result = recurringSignupRequestSchema.safeParse({
+				...recurringSignupRequest,
+				reminderFrequencyMonths,
+			});
+			expect(result.success).toBe(true);
+		},
+	);
+
+	it.each([0, -1, 0.5, 2_147_483_648])(
+		'rejects a RecurringSignupRequest with frequency %s',
+		(reminderFrequencyMonths) => {
+			const result = recurringSignupRequestSchema.safeParse({
+				...recurringSignupRequest,
+				reminderFrequencyMonths,
+			});
+			expect(result.success).toBe(false);
+		},
+	);
 
 	it('rejects a RecurringSignupRequest with invalid reminderFrequencyMonths', () => {
 		const result = recurringSignupRequestSchema.safeParse({

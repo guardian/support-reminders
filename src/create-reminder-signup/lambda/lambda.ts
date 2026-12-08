@@ -33,7 +33,7 @@ const identityAccessTokenPromise: Promise<string> = getParamFromSSM(
 );
 
 export const run = async (event: SQSEvent): Promise<SQSBatchResponse> => {
-	console.log('received event: ', event);
+	console.log('signup_batch_received', { recordCount: event.Records.length });
 
 	// SQS event source is configured with batchSize = 1
 	const record = event.Records[0];
@@ -43,8 +43,8 @@ export const run = async (event: SQSEvent): Promise<SQSBatchResponse> => {
 		.then(() => ({
 			batchItemFailures: [],
 		}))
-		.catch((error) => {
-			console.log(error);
+		.catch(() => {
+			console.warn('signup_record_failed');
 			return {
 				batchItemFailures: [{ itemIdentifier: record.messageId }],
 			};
@@ -156,20 +156,19 @@ const createSignup = async <T extends BaseSignupRequest>(
 				identityResult.identityId,
 				pool,
 			);
-			console.log('dbResult: ', dbResult);
 
 			if (dbResult.rowCount !== 1) {
-				return Promise.reject(new Error(
-					`Unexpected row count in database response: ${
-						dbResult.rowCount ?? 0
-					}`,
-				));
+				return Promise.reject(
+					new Error(
+						`Unexpected row count in database response: ${dbResult.rowCount ?? 0}`,
+					),
+				);
 			}
 		} else {
 			return ignoreSomeValidationErrors(identityResult);
 		}
 	} else {
-		console.log('Validation of signup failed', parseResult.error.message);
+		console.warn('signup_validation_failed');
 		return Promise.reject(new Error('Validation of signup failed'));
 	}
 };

@@ -61,11 +61,9 @@ export const getIdentityIdByEmail = async (
 
 	if (!response.ok) {
 		return response.json().then((body: unknown) => {
-			console.log(
-				`Unable to lookup identity ID for email ${email}`,
-				response.status,
-				body,
-			);
+			console.warn('identity_lookup_failed', {
+				statusCode: response.status,
+			});
 			return fail(response.status, body);
 		});
 	}
@@ -79,10 +77,9 @@ export const getIdentityIdByEmail = async (
 				identityId: id,
 			};
 		} else {
-			console.log(
-				`Missing identity ID in response from identity for email ${email}`,
-				parseResult.error.message,
-			);
+			console.warn('identity_lookup_response_invalid', {
+				statusCode: response.status,
+			});
 			return fail(500);
 		}
 	});

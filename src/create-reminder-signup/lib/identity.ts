@@ -38,11 +38,9 @@ const createIdentityAccount = async (
 	);
 	if (!response.ok) {
 		return response.json().then((body: unknown) => {
-			console.log(
-				'Identity guest account creation failed',
-				response.status,
-				body,
-			);
+			console.warn('identity_guest_creation_failed', {
+				statusCode: response.status,
+			});
 			return fail(response.status, body);
 		});
 	}
@@ -53,10 +51,9 @@ const createIdentityAccount = async (
 			const { userId } = parseResult.data.guestRegistrationRequest;
 			return success(userId);
 		} else {
-			console.log(
-				'Missing userId in identity response',
-				parseResult.error.message,
-			);
+			console.warn('identity_guest_response_invalid', {
+				statusCode: response.status,
+			});
 			return fail(500);
 		}
 	});
