@@ -1,6 +1,3 @@
-export function logInfo(
-	event: 'database_query_completed',
-	rowCount: number,
-): void {
-	console.log(JSON.stringify({ event, rowCount }));
+export function logInfo(rowCount: number): void {
+	console.log(JSON.stringify({ event: 'database_query_completed', rowCount }));
 }

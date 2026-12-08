@@ -29,7 +29,7 @@ export function runWithLogging(
 	pool: Pool,
 ): Promise<QueryResult> {
 	return pool.query(queryConfig).then((result: QueryResult) => {
-		logInfo('database_query_completed', result.rowCount ?? 0);
+		logInfo(result.rowCount ?? 0);
 		return result;
 	});
 }
