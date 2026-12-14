@@ -20,7 +20,8 @@ import {
 } from 'aws-cdk-lib/aws-apigateway';
 import { ComparisonOperator, Metric } from 'aws-cdk-lib/aws-cloudwatch';
 import { SecurityGroup } from 'aws-cdk-lib/aws-ec2';
-import { Schedule } from 'aws-cdk-lib/aws-events';
+import { Rule, Schedule } from 'aws-cdk-lib/aws-events';
+import { LambdaFunction } from 'aws-cdk-lib/aws-events-targets';
 import {
 	Effect,
 	ManagedPolicy,
@@ -367,6 +368,54 @@ export class SupportReminders extends GuStack {
 			},
 		);
 
+		const retentionLambda = new GuLambdaFunction(this, 'retention-policy', {
+			...sharedLambdaProps,
+			environment: { Stage: this.stage },
+			handler: 'retention-policy/lambda/lambda.handler',
+			functionName: `support-reminders-retention-policy-${this.stage}`,
+			timeout: Duration.minutes(1),
+			reservedConcurrentExecutions: 1,
+			errorPercentageMonitoring: {
+				snsTopicName: alarmsTopic,
+				toleratedErrorPercentage: 1,
+				actionsEnabled: this.stage === 'PROD',
+				alarmDescription:
+					'Sign-ups due for deletion remain in Postgres until a successful retention run.',
+			},
+		});
+
+		// GuScheduledLambda always enables its rules. Keep this rule off until rollout.
+		new Rule(retentionLambda, 'DailyReminderRetention', {
+			schedule: Schedule.cron({ hour: '23', minute: '30' }),
+			enabled: false,
+			targets: [new LambdaFunction(retentionLambda)],
+		});
+
+		const retentionConfigArn = `arn:aws:ssm:${this.region}:${this.account}:parameter/support-reminders/retention-db-config/${this.stage}`;
+		retentionLambda.addToRolePolicy(
+			new PolicyStatement({
+				actions: ['ssm:GetParameter'],
+				resources: [
+					`${retentionConfigArn}/url`,
+					`${retentionConfigArn}/username`,
+					`${retentionConfigArn}/password`,
+				],
+			}),
+		);
+		// The retention Lambda uses its own credentials instead of the shared app parameters.
+		const sharedConfigArn = `arn:aws:ssm:${this.region}:${this.account}:parameter/${this.stage}/${this.stack}/${app}`;
+		retentionLambda.addToRolePolicy(
+			new PolicyStatement({
+				effect: Effect.DENY,
+				actions: [
+					'ssm:GetParameter',
+					'ssm:GetParameters',
+					'ssm:GetParametersByPath',
+				],
+				resources: [sharedConfigArn, `${sharedConfigArn}/*`],
+			}),
+		);
+
 		// ---- Alarms ---- //
 		const alarmName = (shortDescription: string) =>
 			`URGENT 9-5 - ${this.stage} ${shortDescription}`;
@@ -528,7 +577,6 @@ export class SupportReminders extends GuStack {
 			l.role?.attachInlinePolicy(s3GetObjectInlinePolicy);
 			l.role?.attachInlinePolicy(s3PutObjectInlinePolicy);
 		});
-
 		createRemindersSignupLambda.role?.attachInlinePolicy(
 			identityApiSsmPolicy,
 		);

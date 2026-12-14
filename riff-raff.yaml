@@ -22,4 +22,5 @@ deployments:
         - support-reminders-reactivate-recurring-reminder-
         - support-reminders-next-reminders-
         - support-reminders-signup-exports-
+        - support-reminders-retention-policy-
     dependencies: [ support-reminders-cloudformation ]
