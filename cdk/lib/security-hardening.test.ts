@@ -1,5 +1,5 @@
 import { App } from 'aws-cdk-lib';
-import { Match, Template } from 'aws-cdk-lib/assertions';
+import { Template } from 'aws-cdk-lib/assertions';
 import { codeProps, prodProps } from '../bin/cdk';
 import { SupportReminders } from './support-reminders';
 
@@ -19,10 +19,7 @@ type SynthesizedResource = {
 		Role?: { 'Fn::GetAtt'?: [string, string] };
 		Roles?: Array<{ Ref: string }>;
 		PolicyDocument?: unknown;
-		DefaultAction?: Record<string, unknown>;
-		Rules?: Array<Record<string, unknown>>;
-		ResourceArn?: unknown;
-		WebACLArn?: unknown;
+		Value?: unknown;
 		RestApiId?: { Ref: string };
 	};
 };
@@ -188,18 +185,7 @@ describe('SupportReminders security configuration', () => {
 		]);
 	});
 
-	it('associates a regional WebACL with the CODE and PROD API stages', () => {
-		const managedRule = (name: string) => ({
-			Name: name,
-			OverrideAction: { None: {} },
-			Statement: {
-				ManagedRuleGroupStatement: {
-					Name: name,
-					VendorName: 'AWS',
-				},
-			},
-		});
-
+	it('publishes the CODE and PROD API stage ARNs for the Primary WAF', () => {
 		for (const [stage, props] of [
 			['CODE', codeProps],
 			['PROD', prodProps],
@@ -211,19 +197,12 @@ describe('SupportReminders security configuration', () => {
 				props,
 			);
 			const template = Template.fromStack(stack);
-			template.resourceCountIs('AWS::WAFv2::WebACL', 1);
-			template.resourceCountIs('AWS::WAFv2::WebACLAssociation', 1);
-			template.hasResourceProperties('AWS::WAFv2::WebACL', {
-				Scope: 'REGIONAL',
-				DefaultAction: { Allow: {} },
-				Rules: Match.arrayWith([
-					Match.objectLike(
-						managedRule('AWSManagedRulesCommonRuleSet'),
-					),
-					Match.objectLike(
-						managedRule('AWSManagedRulesKnownBadInputsRuleSet'),
-					),
-				]),
+			template.resourceCountIs('AWS::WAFv2::WebACL', 0);
+			template.resourceCountIs('AWS::WAFv2::WebACLAssociation', 0);
+			template.resourceCountIs('AWS::SSM::Parameter', 1);
+			template.hasResourceProperties('AWS::SSM::Parameter', {
+				Name: `/infosec/waf/services/${stage}/support-reminders-api-gateway-arn`,
+				Type: 'String',
 			});
 
 			const resources = template.toJSON().Resources as Record<
@@ -233,31 +212,21 @@ describe('SupportReminders security configuration', () => {
 			const stageEntries = Object.entries(resources).filter(
 				([, resource]) => resource.Type === 'AWS::ApiGateway::Stage',
 			);
-			const webAclEntries = Object.entries(resources).filter(
-				([, resource]) => resource.Type === 'AWS::WAFv2::WebACL',
-			);
-			const associations = Object.values(resources).filter(
-				(resource) => resource.Type === 'AWS::WAFv2::WebACLAssociation',
+			const parameterEntries = Object.values(resources).filter(
+				(resource) => resource.Type === 'AWS::SSM::Parameter',
 			);
 
 			expect(stageEntries).toHaveLength(1);
-			expect(webAclEntries).toHaveLength(1);
-			expect(associations).toHaveLength(1);
+			expect(parameterEntries).toHaveLength(1);
 			const [apiStageId, apiStageResource] = stageEntries[0];
 			const apiStage = apiStageResource.Properties;
-			const [webAclId] = webAclEntries[0];
-			const associationResource = associations[0];
-			const association = associationResource.Properties;
-			const apiStageArn = collectStrings(association.ResourceArn).join(
-				'',
-			);
+			const apiStageArn = collectStrings(
+				parameterEntries[0].Properties.Value,
+			).join('');
 
 			expect(apiStage.RestApiId?.Ref).toBeDefined();
 			expect(apiStageArn).toContain(apiStage.RestApiId?.Ref);
 			expect(apiStageArn).toContain(`/stages/${apiStageId}`);
-			expect(association.WebACLArn).toEqual({
-				'Fn::GetAtt': [webAclId, 'Arn'],
-			});
 		}
 	});
 });
