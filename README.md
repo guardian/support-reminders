@@ -27,6 +27,14 @@ A lambda for generating the snapshot of newly created and cancelled signups. Run
 
 It produces a `one-off-signups.csv` and `recurring-signups.csv`, which are exported to an S3 bucket in the ophan account. From there they are sent to a BigQuery table which can be queried for analysis.
 
+### retention-policy
+
+Deletes one-off and recurring sign-ups when `reminder_created_at` reaches its seven-year anniversary in UTC. This includes active recurring sign-ups and one-off sign-ups with a future reminder date. Deleted sign-ups stop appearing in future reminders exports. Each run deletes up to 1,000 sign-ups per table, oldest first, and logs the counts.
+
+The daily schedule is initially disabled in CODE and PROD. Before enabling it, run [`sql/retention-preview.sql`](sql/retention-preview.sql) with a read-only PostgreSQL account to count the affected sign-ups, then verify the purge in CODE. Provision a dedicated PostgreSQL login named `support_reminders_retention` and apply [`sql/retention-role.sql`](sql/retention-role.sql) to grant it access. Store its `url`, `username` and `password` under `/support-reminders/retention-db-config/<STAGE>/` in Parameter Store.
+
+The purge applies to Postgres. Signup exports find cancellations on rows that still exist. Before enabling the schedule, confirm how Braze handles reminders it has already received when a sign-up is deleted. S3 exports and data already held in BigQuery or Braze have their own retention settings.
+
 ## Running the tests
 
 To run the test locally, you'll want to connect to a local version of postgres. The easiest way to install that is with
