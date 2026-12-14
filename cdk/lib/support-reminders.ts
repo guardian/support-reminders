@@ -34,6 +34,7 @@ import { SqsEventSource } from 'aws-cdk-lib/aws-lambda-event-sources';
 import { LogGroup } from 'aws-cdk-lib/aws-logs';
 import { CfnRecordSet } from 'aws-cdk-lib/aws-route53';
 import { Queue } from 'aws-cdk-lib/aws-sqs';
+import { CfnWebACL, CfnWebACLAssociation } from 'aws-cdk-lib/aws-wafv2';
 
 export interface SupportRemindersProps extends GuStackProps {
 	certificateId: string;
@@ -234,6 +235,57 @@ export class SupportReminders extends GuStack {
 				dataTraceEnabled: false,
 			},
 		});
+
+		const webAclMetricPrefix = `supportReminders${this.stage}`;
+		const webAclVisibilityConfig = (
+			metricName: string,
+		): CfnWebACL.VisibilityConfigProperty => ({
+			sampledRequestsEnabled: true,
+			cloudWatchMetricsEnabled: true,
+			metricName: `${webAclMetricPrefix}${metricName}`,
+		});
+
+		const remindersWebAcl = new CfnWebACL(this, 'RemindersWebACL', {
+			name: `${app}-${this.stage}-web-acl`,
+			scope: 'REGIONAL',
+			defaultAction: { allow: {} },
+			rules: [
+				{
+					name: 'AWSManagedRulesCommonRuleSet',
+					priority: 1,
+					overrideAction: { none: {} },
+					statement: {
+						managedRuleGroupStatement: {
+							name: 'AWSManagedRulesCommonRuleSet',
+							vendorName: 'AWS',
+						},
+					},
+					visibilityConfig: webAclVisibilityConfig('CommonRules'),
+				},
+				{
+					name: 'AWSManagedRulesKnownBadInputsRuleSet',
+					priority: 2,
+					overrideAction: { none: {} },
+					statement: {
+						managedRuleGroupStatement: {
+							name: 'AWSManagedRulesKnownBadInputsRuleSet',
+							vendorName: 'AWS',
+						},
+					},
+					visibilityConfig: webAclVisibilityConfig('KnownBadInputs'),
+				},
+			],
+			visibilityConfig: webAclVisibilityConfig('WebACL'),
+		});
+
+		new CfnWebACLAssociation(
+			this,
+			'RemindersWebACLAssociation',
+			{
+				resourceArn: supportRemindersApi.api.deploymentStage.stageArn,
+				webAclArn: remindersWebAcl.attrArn,
+			},
+		);
 
 		/**
 		 * A basic request model to validate the JSON request body.
