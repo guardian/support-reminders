@@ -5,6 +5,7 @@ import { OneOffSignup, RecurringSignup } from '../lambda/models';
 export function writeOneOffSignup(
 	signup: OneOffSignup,
 	pool: Pool,
+	reminderCode?: string,
 ): Promise<QueryResult> {
 	const query: QueryConfig = {
 		text: `
@@ -30,6 +31,7 @@ export function writeOneOffSignup(
 					reminder_stage = $7,
 					reminder_option = $8,
 					reminder_cancelled_at = NULL
+				WHERE one_off_reminder_signups.reminder_code = $9
 			RETURNING *;
 		`,
 		values: [
@@ -41,6 +43,7 @@ export function writeOneOffSignup(
 			signup.reminder_component,
 			signup.reminder_stage,
 			signup.reminder_option,
+			reminderCode,
 		],
 	};
 
@@ -50,6 +53,7 @@ export function writeOneOffSignup(
 export function writeRecurringSignup(
 	signup: RecurringSignup,
 	pool: Pool,
+	reminderCode?: string,
 ): Promise<QueryResult> {
 	const query: QueryConfig = {
 		text: `
@@ -76,6 +80,7 @@ export function writeRecurringSignup(
 					reminder_stage = $7,
 					reminder_option = $8,
 					reminder_cancelled_at = NULL
+				WHERE recurring_reminder_signups.reminder_code = $9
 			RETURNING *;
 		`,
 		values: [
@@ -87,6 +92,7 @@ export function writeRecurringSignup(
 			signup.reminder_component,
 			signup.reminder_stage,
 			signup.reminder_option,
+			reminderCode,
 		],
 	};
 

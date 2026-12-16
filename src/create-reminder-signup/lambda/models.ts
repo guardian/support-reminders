@@ -53,6 +53,7 @@ export const baseSignupRequestSchema = z.object({
 		.max(100)
 		// The API gateway -> SQS integration encodes + as a space in the email string
 		.transform((email) => email.replace(/ /g, '+')),
+	reminderCode: z.uuid().optional(),
 	country: z.string().optional(),
 	reminderCreatedAt: z.string().datetime().optional(),
 	reminderPlatform: reminderPlatformSchema,

@@ -78,7 +78,7 @@ const runOneOff = async (signupRequest: unknown): Promise<void> => {
 		pool: Pool,
 	) => {
 		const signup = oneOffSignupFromRequest(identityId, signupRequest);
-		return writeOneOffSignup(signup, pool);
+		return writeOneOffSignup(signup, pool, signupRequest.reminderCode);
 	};
 
 	return createSignup(signupRequest, oneOffSignupRequestSchema, persist);
@@ -91,7 +91,7 @@ const runRecurring = async (signupRequest: unknown): Promise<void> => {
 		pool: Pool,
 	) => {
 		const signup = recurringSignupFromRequest(identityId, signupRequest);
-		return writeRecurringSignup(signup, pool);
+		return writeRecurringSignup(signup, pool, signupRequest.reminderCode);
 	};
 
 	return createSignup(signupRequest, recurringSignupRequestSchema, persist);
@@ -157,7 +157,8 @@ const createSignup = async <T extends BaseSignupRequest>(
 				pool,
 			);
 
-			if (dbResult.rowCount !== 1) {
+			// A conflict without matching proof is final. Retrying cannot authorize it.
+			if (dbResult.rowCount !== 0 && dbResult.rowCount !== 1) {
 				return Promise.reject(
 					new Error(
 						`Unexpected row count in database response: ${dbResult.rowCount ?? 0}`,
