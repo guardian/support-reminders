@@ -29,31 +29,32 @@ The standard flow uses a **local checkout only to hold the config**, then has th
 into a container volume** — so there is no bind mount of your working tree.
 
 1. Clone the repo locally:
-   ```bash
-   git clone git@github.com:guardian/support-reminders.git
-   cd support-reminders
-   ```
+    ```bash
+    git clone git@github.com:guardian/support-reminders.git
+    cd support-reminders
+    ```
 2. Install the pinned host tooling (`devenv`, plus `node` from
    [`.tool-versions`](../.tool-versions)) with `mise`:
-   ```bash
-   mise install
-   ```
+    ```bash
+    mise install
+    ```
 3. Generate the devcontainer config, including your personal `user/devcontainer.json` (see
    [`devenv.yaml`](#devenvyaml) below):
-   ```bash
-   devenv generate
-   ```
+    ```bash
+    devenv generate
+    ```
 4. Create the container using your IDE:
 
-  - The preferred option is cloning the repo into the remote which reduces the risk of supply chain attacks affecting the host machine but with VSCode this currently appears to be problematic.
+- The preferred option is cloning the repo into the remote which reduces the risk of supply chain attacks affecting the host machine but with VSCode this currently appears to be problematic.
 
-   - **IntelliJ IDEA**: open `.devcontainer/user/devcontainer.json` and use the gutter action
-     **Create Dev Container and Clone Sources**.
+- **IntelliJ IDEA**: open `.devcontainer/user/devcontainer.json` and use the gutter action
+  **Create Dev Container and Clone Sources**.
 
-   - **VS Code, mounted on the host machine**: From the command palette, choose **Reopen in container**. This should allow your local tools to be available.
+- **VS Code, mounted on the host machine**: From the command palette, choose **Reopen in container**. This should allow your local tools to be available.
 
-   - Later we should be able to use **VS Code, with sources in a container volume**: run **Dev Containers: Clone Repository in Container Volume**
-     and select `shared/devcontainer.json`. The git-ignored local `user/devcontainer.json` is not available in the clone.
+- Later we should be able to use **VS Code, with sources in a container volume**: run **Dev Containers: Clone Repository in Container Volume**
+  and select `shared/devcontainer.json`. The git-ignored local `user/devcontainer.json` is not available in the clone.
+
 5. Wait for the build to finish - dependencies should now be installed so use your IDE and copilot CLI as normal.
 
 > [!NOTE]
@@ -64,13 +65,13 @@ into a container volume** — so there is no bind mount of your working tree.
 ## Open an existing dev container
 
 Once the container has been created (see above), you don't need to recreate it — reconnect to the existing
-container instead (this reuses the same cloned-sources volume, so your work is preserved if you're cloning into the volume). 
+container instead (this reuses the same cloned-sources volume, so your work is preserved if you're cloning into the volume).
 
 If you have opened the project in the container recently you can just use your IDE's **recent projects** menu. Otherwise attach to the existing container using the IDE's dev container attach action:
 
 **IntelliJ IDEA**:  
 Use **File > Remote Development**, click on the Dev containers tab and pick the **support-reminders-devcontainer** from the
-  list of existing dev containers. 
+list of existing dev containers.
 
 **VS Code**:  
 Run `Dev Containers: Attach to Running Container...` from the VS Code Command Palette, select `support-reminders-devcontainer`, and open `/home/vscode/project` if the project does not open automatically.
@@ -96,9 +97,9 @@ The `postCreateCommand` (see devenv.yaml) already runs pnpm install for you as p
 
 ### Keeping things up to date
 
-It's best to get into the habit of upgrading mise and the various tools within the dev container with 
+It's best to get into the habit of upgrading mise and the various tools within the dev container with
 
-`mise self-update` 
+`mise self-update`
 `mise upgrade`
 
 ## .devcontainer directory contents
@@ -106,10 +107,12 @@ It's best to get into the habit of upgrading mise and the various tools within t
 ### `devenv.yaml`
 
 The source-of-truth configuration for this project's dev container. Edit this file to add/remove devenv modules,
-or any other config settings. Then run: 
+or any other config settings. Then run:
+
 ```bash
 devenv generate
-``` 
+```
+
 to regenerate the shared `devcontainer.json` file.
 
 ### `shared/devcontainer.json`
@@ -126,6 +129,7 @@ A personal copy of the devcontainer config, is **git-ignored** (see `.gitignore`
 This file is intended for your own overrides:
 extra VS Code extensions or Intellij plugins, personal settings or tweaks that shouldn't affect other contributors.
 Modify this file freely without worrying about polluting shared config.
+
 > [!IMPORTANT]
 > Be aware that `devenv generate` will overwrite it including any changes you may have made!
 
