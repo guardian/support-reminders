@@ -1,4 +1,4 @@
 packages:
-  - '.'
-  - 'cdk'
+    - '.'
+    - 'cdk'
 # minimumReleaseAge: 2880 # 2 day minimum package version age

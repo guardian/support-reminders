@@ -163,9 +163,7 @@ describe('SupportReminders security configuration', () => {
 					),
 			),
 		);
-		const attachedFunctionNames = (
-			policy: SynthesizedResource,
-		): string[] =>
+		const attachedFunctionNames = (policy: SynthesizedResource): string[] =>
 			(policy.Properties.Roles ?? [])
 				.map(({ Ref }) => functionNameByRole.get(Ref))
 				.filter((name): name is string => name !== undefined)

@@ -21,13 +21,15 @@ export const handler = async (): Promise<number> => {
 			createDatabaseConnectionPool,
 		);
 
-		const numOneOffs = await getCreatedOrCancelledOneOffSignupsFromYesterday(
-			pool,
-		).then((result) => uploadAsCsvToS3(result, S3_BUCKET, ONE_OFF_S3_KEY));
+		const numOneOffs =
+			await getCreatedOrCancelledOneOffSignupsFromYesterday(pool).then(
+				(result) => uploadAsCsvToS3(result, S3_BUCKET, ONE_OFF_S3_KEY),
+			);
 
 		const numRecurrings =
 			await getCreatedOrCancelledRecurringSignupsFromYesterday(pool).then(
-				(result) => uploadAsCsvToS3(result, S3_BUCKET, RECURRING_S3_KEY),
+				(result) =>
+					uploadAsCsvToS3(result, S3_BUCKET, RECURRING_S3_KEY),
 			);
 
 		return numOneOffs + numRecurrings;
