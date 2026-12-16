@@ -7,9 +7,8 @@ jest.mock('@aws-sdk/client-ssm', () => ({
 	SSMClient: jest.fn(),
 }));
 jest.mock('../../lib/db', () => {
-	const database = jest.requireActual<typeof import('../../lib/db')>(
-		'../../lib/db',
-	);
+	const database =
+		jest.requireActual<typeof import('../../lib/db')>('../../lib/db');
 	return {
 		...database,
 		createDatabaseConnectionPool: jest.fn(() => ({ query: jest.fn() })),
@@ -87,7 +86,9 @@ describe('scheduled signup export logging', () => {
 
 		expect(error).toBeInstanceOf(Error);
 		if (!(error instanceof Error)) {
-			throw new Error('Expected the export handler to reject with an Error');
+			throw new Error(
+				'Expected the export handler to reject with an Error',
+			);
 		}
 		expect(error.message).toBe('Scheduled signup export failed');
 
