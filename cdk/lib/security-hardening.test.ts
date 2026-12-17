@@ -1,6 +1,6 @@
 import { App } from 'aws-cdk-lib';
 import { Template } from 'aws-cdk-lib/assertions';
-import { codeProps } from '../bin/cdk';
+import { codeProps, prodProps } from '../bin/cdk';
 import { SupportReminders } from './support-reminders';
 
 type SynthesizedResource = {
@@ -19,6 +19,8 @@ type SynthesizedResource = {
 		Role?: { 'Fn::GetAtt'?: [string, string] };
 		Roles?: Array<{ Ref: string }>;
 		PolicyDocument?: unknown;
+		Value?: unknown;
+		RestApiId?: { Ref: string };
 	};
 };
 
@@ -181,5 +183,50 @@ describe('SupportReminders security configuration', () => {
 			'support-reminders-reactivate-recurring-reminder-CODE',
 			'support-reminders-signup-exports-CODE',
 		]);
+	});
+
+	it('publishes the CODE and PROD API stage ARNs for the Primary WAF', () => {
+		for (const [stage, props] of [
+			['CODE', codeProps],
+			['PROD', prodProps],
+		] as const) {
+			const app = new App();
+			const stack = new SupportReminders(
+				app,
+				`SupportReminders-${stage}`,
+				props,
+			);
+			const template = Template.fromStack(stack);
+			template.resourceCountIs('AWS::WAFv2::WebACL', 0);
+			template.resourceCountIs('AWS::WAFv2::WebACLAssociation', 0);
+			template.resourceCountIs('AWS::SSM::Parameter', 1);
+			template.hasResourceProperties('AWS::SSM::Parameter', {
+				Name: `/infosec/waf/services/${stage}/support-reminders-api-gateway-arn`,
+				Type: 'String',
+			});
+
+			const resources = template.toJSON().Resources as Record<
+				string,
+				SynthesizedResource
+			>;
+			const stageEntries = Object.entries(resources).filter(
+				([, resource]) => resource.Type === 'AWS::ApiGateway::Stage',
+			);
+			const parameterEntries = Object.values(resources).filter(
+				(resource) => resource.Type === 'AWS::SSM::Parameter',
+			);
+
+			expect(stageEntries).toHaveLength(1);
+			expect(parameterEntries).toHaveLength(1);
+			const [apiStageId, apiStageResource] = stageEntries[0];
+			const apiStage = apiStageResource.Properties;
+			const apiStageArn = collectStrings(
+				parameterEntries[0].Properties.Value,
+			).join('');
+
+			expect(apiStage.RestApiId?.Ref).toBeDefined();
+			expect(apiStageArn).toContain(apiStage.RestApiId?.Ref);
+			expect(apiStageArn).toContain(`/stages/${apiStageId}`);
+		}
 	});
 });

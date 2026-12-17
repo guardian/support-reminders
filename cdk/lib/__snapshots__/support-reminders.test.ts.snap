@@ -3078,6 +3078,42 @@ exports[`The SupportReminders stack matches the snapshot 1`] = `
       },
       "Type": "AWS::Lambda::Permission",
     },
+    "supportremindersApiGatewayArnB1D74AF2": {
+      "Properties": {
+        "Name": "/infosec/waf/services/CODE/support-reminders-api-gateway-arn",
+        "Tags": {
+          "Stack": "support",
+          "Stage": "CODE",
+          "gu:cdk:version": "TEST",
+          "gu:repo": "guardian/support-reminders",
+        },
+        "Type": "String",
+        "Value": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":apigateway:",
+              {
+                "Ref": "AWS::Region",
+              },
+              "::/restapis/",
+              {
+                "Ref": "RestApi0C43BF4B",
+              },
+              "/stages/",
+              {
+                "Ref": "RestApiDeploymentStageprod3855DE66",
+              },
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::SSM::Parameter",
+    },
     "supportremindersQueue01C5AB8D": {
       "DeletionPolicy": "Delete",
       "Properties": {
@@ -6350,6 +6386,42 @@ exports[`The SupportReminders stack matches the snapshot 2`] = `
         },
       },
       "Type": "AWS::Lambda::Permission",
+    },
+    "supportremindersApiGatewayArnB1D74AF2": {
+      "Properties": {
+        "Name": "/infosec/waf/services/PROD/support-reminders-api-gateway-arn",
+        "Tags": {
+          "Stack": "support",
+          "Stage": "PROD",
+          "gu:cdk:version": "TEST",
+          "gu:repo": "guardian/support-reminders",
+        },
+        "Type": "String",
+        "Value": {
+          "Fn::Join": [
+            "",
+            [
+              "arn:",
+              {
+                "Ref": "AWS::Partition",
+              },
+              ":apigateway:",
+              {
+                "Ref": "AWS::Region",
+              },
+              "::/restapis/",
+              {
+                "Ref": "RestApi0C43BF4B",
+              },
+              "/stages/",
+              {
+                "Ref": "RestApiDeploymentStageprod3855DE66",
+              },
+            ],
+          ],
+        },
+      },
+      "Type": "AWS::SSM::Parameter",
     },
     "supportremindersQueue01C5AB8D": {
       "DeletionPolicy": "Delete",

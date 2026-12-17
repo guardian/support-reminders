@@ -34,6 +34,7 @@ import { SqsEventSource } from 'aws-cdk-lib/aws-lambda-event-sources';
 import { LogGroup } from 'aws-cdk-lib/aws-logs';
 import { CfnRecordSet } from 'aws-cdk-lib/aws-route53';
 import { Queue } from 'aws-cdk-lib/aws-sqs';
+import { StringParameter } from 'aws-cdk-lib/aws-ssm';
 
 export interface SupportRemindersProps extends GuStackProps {
 	certificateId: string;
@@ -233,6 +234,11 @@ export class SupportReminders extends GuStack {
 				metricsEnabled: true,
 				dataTraceEnabled: false,
 			},
+		});
+
+		new StringParameter(this, `${app}ApiGatewayArn`, {
+			parameterName: `/infosec/waf/services/${this.stage}/${app}-api-gateway-arn`,
+			stringValue: supportRemindersApi.api.deploymentStage.stageArn,
 		});
 
 		/**
