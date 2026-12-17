@@ -16,10 +16,12 @@ export async function deleteExpiredSignups(
 		WITH deleted_one_off AS (
 			DELETE FROM public.one_off_reminder_signups
 			WHERE reminder_created_at + INTERVAL '7 years' <= $1::timestamp
+				AND updated_at <= $1::timestamp - INTERVAL '2 days'
 				AND reminder_code IN (
 					SELECT reminder_code
 					FROM public.one_off_reminder_signups
 					WHERE reminder_created_at + INTERVAL '7 years' <= $1::timestamp
+						AND updated_at <= $1::timestamp - INTERVAL '2 days'
 					ORDER BY reminder_created_at, reminder_code
 					LIMIT $2
 				)
@@ -27,10 +29,12 @@ export async function deleteExpiredSignups(
 		), deleted_recurring AS (
 			DELETE FROM public.recurring_reminder_signups
 			WHERE reminder_created_at + INTERVAL '7 years' <= $1::timestamp
+				AND updated_at <= $1::timestamp - INTERVAL '2 days'
 				AND reminder_code IN (
 					SELECT reminder_code
 					FROM public.recurring_reminder_signups
 					WHERE reminder_created_at + INTERVAL '7 years' <= $1::timestamp
+						AND updated_at <= $1::timestamp - INTERVAL '2 days'
 					ORDER BY reminder_created_at, reminder_code
 					LIMIT $2
 				)

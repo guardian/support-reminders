@@ -29,11 +29,13 @@ It produces a `one-off-signups.csv` and `recurring-signups.csv`, which are expor
 
 ### retention-policy
 
-Deletes one-off and recurring sign-ups when `reminder_created_at` reaches its seven-year anniversary in UTC. This includes active recurring sign-ups and one-off sign-ups with a future reminder date. Deleted sign-ups stop appearing in future reminders exports. Each run deletes up to 1,000 sign-ups per table, oldest first, and logs the counts.
+Deletes one-off and recurring sign-ups once `reminder_created_at` reaches its seven-year anniversary in UTC and `updated_at` is at least 48 hours old. The update window gives the 00:05 UTC signup export time to pick up cancellations before deletion. Eligible rows include active recurring sign-ups and one-off sign-ups with a future reminder date. Deleted sign-ups stop appearing in future reminders exports. Each run deletes up to 1,000 sign-ups per table, oldest first, and logs the counts.
 
 The daily schedule is initially disabled in CODE and PROD. Before enabling it, run [`sql/retention-preview.sql`](sql/retention-preview.sql) with a read-only PostgreSQL account to count the affected sign-ups, then verify the purge in CODE. Provision a dedicated PostgreSQL login named `support_reminders_retention` and apply [`sql/retention-role.sql`](sql/retention-role.sql) to grant it access. Store its `url`, `username` and `password` under `/support-reminders/retention-db-config/<STAGE>/` in Parameter Store.
 
 The purge applies to Postgres. Signup exports find cancellations on rows that still exist. Before enabling the schedule, confirm how Braze handles reminders it has already received when a sign-up is deleted. S3 exports and data already held in BigQuery or Braze have their own retention settings.
+
+If the daily signup export fails, pause the purge until the missing export has been recovered. The exporter only reads the previous day's changes and has no option to replay an older date.
 
 ## Running the tests
 
