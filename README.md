@@ -13,7 +13,9 @@ A lambda integrated with a couple of API gateway POST endpoints (`/create/one-of
 
 A client request includes an email address, which the lambda uses to fetch the user's identity ID if it exists, or creates an identity guest account.
 
-The sign-up data is then persisted to Postgres.
+New signups receive a database-generated code. To change or reactivate an existing signup, include its UUID in the JSON field `reminderCode`. Recurring signups are unique per identity. One-off signups are unique per identity and reminder month.
+
+The HTTP response confirms queue acceptance. If the code is missing or belongs to another signup, the worker leaves the existing row unchanged and acknowledges the message.
 
 ### next-reminders
 
