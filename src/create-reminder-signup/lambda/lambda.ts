@@ -123,6 +123,7 @@ const ignoreSomeValidationErrors = async (
 	if (!shouldIgnoreError) {
 		return Promise.reject(new Error(identityResult.status.toString()));
 	} else {
+		console.warn('message_actively_ignored');
 		return Promise.resolve();
 	}
 };
