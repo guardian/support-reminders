@@ -20,7 +20,7 @@
 		"@guardian/prettier": "11.0.0",
 		"@types/aws-lambda": "8.10.165",
 		"@types/jest": "30.0.0",
-		"@types/node": "26.6.11",
+		"@types/node": "26.6.12",
 		"dotenv": "18.0.10",
 		"eslint": "9.39.1",
 		"jest": "30.5.2",
